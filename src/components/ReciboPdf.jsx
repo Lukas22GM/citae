@@ -1,62 +1,60 @@
 import { Document, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer'
 import { getConfig } from '../lib/config'
 
-const styles = StyleSheet.create({
+const getStyles = (config) => StyleSheet.create({
   page: { padding: 40, fontFamily: 'Helvetica', fontSize: 10, color: '#333' },
-  header: { borderBottomWidth: 2, borderBottomColor: '#763F21', paddingBottom: 12, marginBottom: 16 },
-  loja: { fontSize: 18, fontFamily: 'Helvetica-Bold', color: '#423936' },
-  sub: { fontSize: 9, color: '#9E786B', marginTop: 2 },
-  title: { fontSize: 14, fontFamily: 'Helvetica-Bold', color: '#763F21', marginBottom: 16, textAlign: 'center' },
+  header: { borderBottomWidth: 2, borderBottomColor: config.theme_primary, paddingBottom: 12, marginBottom: 16 },
+  loja: { fontSize: 18, fontFamily: 'Helvetica-Bold', color: '#1e293b' },
+  sub: { fontSize: 9, color: '#64748b', marginTop: 2 },
+  title: { fontSize: 14, fontFamily: 'Helvetica-Bold', color: config.theme_primary, marginBottom: 16, textAlign: 'center' },
   section: { marginBottom: 12 },
-  sectionTitle: { fontSize: 9, fontFamily: 'Helvetica-Bold', color: '#9E786B', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, borderBottomWidth: 0.5, borderBottomColor: '#E9E5E1', paddingBottom: 3 },
+  sectionTitle: { fontSize: 9, fontFamily: 'Helvetica-Bold', color: '#64748b', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, borderBottomWidth: 0.5, borderBottomColor: '#f1f5f9', paddingBottom: 3 },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  label: { color: '#9E786B', flex: 1 },
+  label: { color: '#64748b', flex: 1 },
   value: { fontFamily: 'Helvetica-Bold', flex: 2, textAlign: 'right' },
-  tableHeader: { flexDirection: 'row', backgroundColor: '#E9E5E1', padding: '5 6', borderRadius: 3, marginBottom: 3 },
-  tableRow: { flexDirection: 'row', padding: '4 6', borderBottomWidth: 0.5, borderBottomColor: '#E9E5E1' },
+  tableHeader: { flexDirection: 'row', backgroundColor: '#f1f5f9', padding: '5 6', borderRadius: 3, marginBottom: 3 },
+  tableRow: { flexDirection: 'row', padding: '4 6', borderBottomWidth: 0.5, borderBottomColor: '#f1f5f9' },
   col1: { flex: 3 },
   col2: { flex: 1, textAlign: 'center' },
   col3: { flex: 1, textAlign: 'right' },
   col4: { flex: 1.5, textAlign: 'right' },
-  colHead: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: '#9E786B' },
-  totalBox: { backgroundColor: '#763F21', borderRadius: 6, padding: '10 14', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
-  totalLabel: { color: '#E9E5E1', fontSize: 11 },
+  colHead: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: '#64748b' },
+  totalBox: { backgroundColor: config.theme_primary, borderRadius: 6, padding: '10 14', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
+  totalLabel: { color: '#f1f5f9', fontSize: 11 },
   totalValue: { color: '#fff', fontSize: 16, fontFamily: 'Helvetica-Bold' },
-  footer: { position: 'absolute', bottom: 24, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: '#E9E5E1', paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between' },
-  footerText: { fontSize: 8, color: '#C6AA91' },
+  footer: { position: 'absolute', bottom: 24, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: '#f1f5f9', paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between' },
+  footerText: { fontSize: 8, color: '#94a3b8' },
 })
 
 const fmt = (v) => Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const fmtData = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—'
 
-function Header() {
-  const cfg = getConfig()
+function Header({ config, styles }) {
   return (
     <View style={styles.header}>
-      <Text style={styles.loja}>{cfg.loja_nome}</Text>
-      <Text style={styles.sub}>{cfg.loja_subtitulo}</Text>
+      <Text style={styles.loja}>{config.loja_nome}</Text>
+      <Text style={styles.sub}>{config.loja_subtitulo}</Text>
     </View>
   )
 }
 
-function Footer() {
-  const cfg = getConfig()
+function Footer({ config, styles }) {
   return (
     <View style={styles.footer} fixed>
-      <Text style={styles.footerText}>{cfg.loja_endereco}</Text>
-      <Text style={styles.footerText}>{cfg.loja_telefone} · {cfg.loja_email}</Text>
+      <Text style={styles.footerText}>{config.loja_endereco}</Text>
+      <Text style={styles.footerText}>{config.loja_telefone} · {config.loja_email}</Text>
     </View>
   )
 }
 
-function ReciboPdfDoc({ venda, itens, cliente }) {
+function ReciboPdfDoc({ venda, itens, cliente, config, styles }) {
   const subtotal = itens.reduce((a, i) => a + (i.preco_unitario * i.quantidade), 0)
   const desconto = parseFloat(venda.desconto) || 0
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        <Header />
+        <Header config={config} styles={styles} />
         <Text style={styles.title}>Recibo de Venda</Text>
 
         <View style={styles.section}>
@@ -88,13 +86,13 @@ function ReciboPdfDoc({ venda, itens, cliente }) {
 
         {desconto > 0 && (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4, paddingRight: 6 }}>
-            <Text style={{ color: '#9E786B', marginRight: 16 }}>Subtotal</Text>
+            <Text style={{ color: '#64748b', marginRight: 16 }}>Subtotal</Text>
             <Text style={{ fontFamily: 'Helvetica-Bold' }}>{fmt(subtotal)}</Text>
           </View>
         )}
         {desconto > 0 && (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4, paddingRight: 6 }}>
-            <Text style={{ color: '#9E786B', marginRight: 16 }}>Desconto</Text>
+            <Text style={{ color: '#64748b', marginRight: 16 }}>Desconto</Text>
             <Text style={{ fontFamily: 'Helvetica-Bold', color: '#e53e3e' }}>- {fmt(desconto)}</Text>
           </View>
         )}
@@ -111,14 +109,16 @@ function ReciboPdfDoc({ venda, itens, cliente }) {
           </View>
         )}
 
-        <Footer />
+        <Footer config={config} styles={styles} />
       </Page>
     </Document>
   )
 }
 
 export async function downloadRecibo(venda, itens, cliente) {
-  const blob = await pdf(<ReciboPdfDoc venda={venda} itens={itens} cliente={cliente} />).toBlob()
+  const config = getConfig()
+  const styles = getStyles(config)
+  const blob = await pdf(<ReciboPdfDoc venda={venda} itens={itens} cliente={cliente} config={config} styles={styles} />).toBlob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

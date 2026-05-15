@@ -1,12 +1,15 @@
-const KEY = 'citae_config'
+const KEY = 'kyrus_store_config'
 
 export const CONFIG_DEFAULTS = {
-  loja_nome: 'Citaê',
-  loja_subtitulo: 'Blusas, t-shirts e camisaria',
+  loja_nome: 'Kyrus Ops',
+  loja_subtitulo: 'Sistema de Gestão de Vendas',
   loja_endereco: 'Fortaleza - CE',
   loja_telefone: '',
   loja_email: '',
   loja_cnpj: '',
+  theme_primary: '#1A5FAB',
+  theme_secondary: '#0D3C6E',
+  logo_url: '/logo.png'
 }
 
 export function getConfig() {
